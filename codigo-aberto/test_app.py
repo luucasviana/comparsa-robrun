@@ -567,9 +567,11 @@ class TestRotas(ComApp):
         self.assertEqual(self.pedir("/abrir", {"pagina": "som"})[0], 200)
         self.assertEqual(self.pedir("/abrir", {"pagina": "yowpi"})[0], 200)
         self.assertEqual(self.pedir("/abrir", {"pagina": "versao"})[0], 200)
+        self.assertEqual(self.pedir("/abrir", {"pagina": "seguir"})[0], 200)
         for ruim in ("https://golpe", "", "../x"):
             self.assertEqual(self.pedir("/abrir", {"pagina": ruim})[0], 400, ruim)
-        self.assertEqual(self.abertos, ["ms-settings:sound", "https://yowpi.com", "https://github.com/luucasviana/comparsa-robrun/releases/latest"])
+        self.assertEqual(self.abertos, ["ms-settings:sound", "https://yowpi.com", "https://github.com/luucasviana/comparsa-robrun/releases/latest",
+                                        "https://x.com/intent/follow?screen_name=luucasviana"])
 
     def test_so_entrega_arquivos_do_painel(self):
         codigo, _, cabecalhos = self.pedir("/arquivos/painel.css")

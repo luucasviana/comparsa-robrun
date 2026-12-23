@@ -420,7 +420,8 @@ function desenharTopo() {
     S.contato && (S.falas.length > 0 || S.diga) && botao(T('limpar'), 'limpar', {}, '.limpar'), S.contato && ligado && botao(T('desligar'), 'desligar'),
     el('button.botao.icone', {type: 'button', 'data-acao': 'ajustes', 'data-foco': 'ajustes', 'aria-label': T('ajustes'), 'aria-expanded': String(aberto), disabled: !S.contato}, icone('ajustes'))]);
   const link = (texto, pagina, endereco) => el('a', {href: endereco, 'data-acao': 'abrir', 'data-pagina': pagina, 'data-foco': pagina}, texto);
-  por($('creditos'), T('feitoPor') + ' ', link('@luucasviana', 'lucas', 'https://x.com/luucasviana'), ' · ' + T('apoio') + ' ', link('Yowpi Tech', 'yowpi', 'https://yowpi.com'));
+  por($('creditos'), T('feitoPor') + ' ', link('@luucasviana', 'lucas', 'https://x.com/luucasviana'),
+    el('span.convite', null, ' · ', link(T('seguir'), 'seguir', 'https://x.com/intent/follow?screen_name=luucasviana')), ' · ' + T('apoio') + ' ', link('Yowpi Tech', 'yowpi', 'https://yowpi.com'));
   const nova = C.novidade.versao;
   por($('novidade'), nova ? el('button.atualizar', {type: 'button', 'data-acao': 'abrir', 'data-pagina': 'versao', 'aria-label': T('atualizarPara', {versao: nova})}, T('atualizar')) : []);
 }

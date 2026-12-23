@@ -4,7 +4,12 @@ Traductor de voz para ROB RUN. Comparsa escucha lo que dicen los otros jugadores
 
 Hecho por @luucasviana. Apoyo: Yowpi Tech.
 
+<!-- só no TXT
+Para enterarte de las novedades, sigue a @luucasviana en X: x.com/luucasviana
+fim -->
 <!-- só no GitHub -->
+Para enterarte de las novedades, [sigue a @luucasviana en X](https://x.com/intent/follow?screen_name=luucasviana).
+
 [Português](README.md) · [English](README.en.md) · **Español**
 
 ![Comparsa traduciendo una frase y sugiriendo respuestas](codigo-aberto/instalador/imagens/painel-es.png)

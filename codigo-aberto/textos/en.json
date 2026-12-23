@@ -63,6 +63,7 @@
   },
   "tela": {
     "feitoPor": "Made by",
+    "seguir": "Follow on X",
     "apoio": "Supported by",
     "atualizar": "Update",
     "atualizarPara": "Update to version {versao}",

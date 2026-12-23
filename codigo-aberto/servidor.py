@@ -29,7 +29,8 @@ DADOS = Path(os.environ.get("COMPARSA_DADOS") or Path.home() / ".tradutor-voz")
 PORTA = int(os.environ.get("COMPARSA_PORTA") or 8765)
 FALAS_GUARDADAS = 40
 PARAM = ("chave", "credito", "gasto", "limite")  # erros que param a tradução; os outros valem só para aquela fala
-PAGINAS = {**servicos.PAGINAS, "som": "ms-settings:sound", "lucas": "https://x.com/luucasviana", "yowpi": "https://yowpi.com"}
+PAGINAS = {**servicos.PAGINAS, "som": "ms-settings:sound", "lucas": "https://x.com/luucasviana",
+           "seguir": "https://x.com/intent/follow?screen_name=luucasviana", "yowpi": "https://yowpi.com"}
 TIPOS = {".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2",
          ".wav": "audio/wav"}
 ARQUIVOS = {a.name: a for a in PAINEL.rglob("*") if a.suffix in TIPOS}  # lista fechada: nenhum outro arquivo sai daqui

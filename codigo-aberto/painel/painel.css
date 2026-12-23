@@ -81,6 +81,10 @@ html:has(.moldura){scroll-padding-top:52px} /* a barra fica presa no alto: o que
 header{grid-area:topo;display:flex;align-items:center;gap:var(--g2);padding:calc(var(--margem)*.7) 0 max(26px,calc(72px*var(--k)))}
 .situacao{display:flex;align-items:center;gap:.45em;font-weight:600;min-width:0;white-space:nowrap}
 .medidor{display:flex;align-items:center;gap:.14em;height:1.07em}
+/* sem espaço no topo, "o PC" desce de linha e some; em "Sem tradução", quem cede é o medidor */
+.situacao span:has(.resto){min-width:0;height:1.3em;overflow-y:clip;white-space:normal}
+.resto{display:inline-block;white-space:pre}
+.medidor:has(+.parado){min-width:0}
 .medidor i{width:.18em;height:100%;border-radius:.1em;background:currentColor;transform:scaleY(var(--v,.16))} /* sem transição: com o jogo aberto, cada quadro a mais custa */
 .topo-botoes{margin-left:auto;display:flex;gap:var(--g1)}
 .limpar{margin-right:var(--g1)}
@@ -271,7 +275,7 @@ textarea{height:auto;padding:calc(var(--campo)*.2) calc(var(--campo)*.36);line-h
   .prontas:has(.duas){grid-auto-rows:minmax(54px,auto)}
   form>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .mascote{right:-7px}
-  .tecla,.situacao .resto{display:none}
+  .tecla,.convite,.situacao .resto{display:none}
   .cartao .lima{height:54px}
   .ajustes{max-height:none}
   .ajustes>li{padding-block:var(--g2)}
