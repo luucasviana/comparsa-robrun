@@ -584,6 +584,7 @@ $('campo').addEventListener('input', () => { S.erroCampo = ''; desenhar(); });
 // A maior letra que cabe. A fala nunca é cortada e a figurinha não muda de tamanho.
 // Para cada letra, tenta o texto embaixo do mascote e depois ao lado dele. Se nem a menor couber, a figurinha rola. Se a letra ficar menor
 // que a das respostas, primeiro as falas anteriores encolhem para uma linha, depois as frases passam a correr na mesma linha.
+// O botão de um aviso nunca fica escondido: por último, as anteriores somem e o papel cresce o que faltar. Aí quem rola é a página.
 const APERTOS = [[], ['aperta'], ['aperta', 'corrida']];
 function mede(c, k) {
   const t = c.querySelector('.grande'), cabe = () => t.scrollWidth <= t.clientWidth + 1 && c.scrollHeight <= c.clientHeight;
@@ -598,7 +599,7 @@ function mede(c, k) {
 }
 const letra = e => parseFloat(getComputedStyle(e).fontSize);
 function ajustar() {
-  const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')), b = document.body.classList;
+  const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')), b = document.body.classList, fala = $('fala'), papel = $('cartao');
   for (const s of document.querySelectorAll('.respostas .som,.prontas .som')) {
     s.classList.remove('duas'); s.style.fontSize = '';
     const cabe = s.clientWidth / (s.firstElementChild?.offsetWidth ?? s.scrollWidth), px = letra(s) * cabe;
@@ -606,7 +607,15 @@ function ajustar() {
     s.classList.add('duas');
     if (s.closest('.prontas') && px > letra(s)) { s.classList.remove('duas'); s.style.fontSize = Math.floor(px) + 'px'; } // só um pouco menor, ainda cabe em uma linha
   }
-  for (const a of APERTOS) { b.remove('aperta', 'corrida'); b.add(...a); if (mede($('fala'), k) >= 58 * k) break; }
+  let n; papel.style.minHeight = '';
+  for (const a of APERTOS) { b.remove('aperta', 'corrida', 'so-aviso'); b.add(...a); n = mede(fala, k); if (n >= 58 * k) break; }
+  if (n < 45 * k && fala.matches('.com-acao')) {
+    b.add('so-aviso'); n = mede(fala, k);
+    for (let i = 0; i < 2 && n < 45 * k; i++) { // duas vezes: se a página passar a rolar, a barra dela estreita o texto
+      fala.querySelector('.grande').style.fontSize = 48 * k + 'px'; // uma vez e meia a letra da explicação
+      papel.style.minHeight = papel.offsetHeight + fala.scrollHeight - fala.clientHeight + 'px'; n = mede(fala, k);
+    }
+  }
   for (const c of document.querySelectorAll('.cartaz .fala')) mede(c, k);
   document.querySelectorAll(LISTAS).forEach(temMais);
 }

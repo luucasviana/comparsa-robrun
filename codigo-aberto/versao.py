@@ -8,7 +8,7 @@ import truststore
 
 import textos
 
-VERSAO = "1.0.1"
+VERSAO = "1.0.2"
 REPOSITORIO = "luucasviana/comparsa-robrun"
 FORMATO = re.compile(r"\d{1,4}\.\d{1,4}\.\d{1,4}")
 
