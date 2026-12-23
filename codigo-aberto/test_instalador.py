@@ -6,7 +6,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).with_name("instalador")))
+import abrir
 import montar
+import servidor
 import versao
 
 
@@ -43,7 +45,15 @@ class Textos(unittest.TestCase):
             self.assertEqual(partes(ler("pt.md", montar.AQUI / "termos")), partes(ler(f"{idioma}.md", montar.AQUI / "termos")))
 
     def test_o_botao_atualizar_anuncia_esta_versao(self):
-        self.assertEqual(json.loads(ler("versao.json")), {"versao": versao.VERSAO})
+        anuncio = json.loads(ler("versao.json"))
+        self.assertEqual(anuncio["versao"], versao.VERSAO)
+        self.assertRegex(anuncio["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_o_instalador_espera_as_mesmas_travas_do_programa(self):
+        iss = ler("comparsa.iss", montar.AQUI)
+        self.assertIn(f"AppMutex={abrir.ABERTO}\n", iss)
+        self.assertIn(f'CheckForMutexes(\'{abrir.ABERTO},', iss)
+        self.assertIn(f'#define Janela "Comparsa http://127.0.0.1:{servidor.PORTA}"', iss)  # a trava do moldura.py
 
 
 if __name__ == "__main__":

@@ -110,7 +110,7 @@ fim -->
 - Speech becomes text on your own PC. The sound is never recorded or sent.
 - Only text goes to the service your key belongs to: what people say, what you write, the replies you choose and your tone. While it's on, it hears everything your PC plays: speech in another language from a Discord call or a video goes too.
 - Your key stays encrypted on your PC.
-- When it opens, it checks GitHub for a new version. If there is one, the **Update** button shows up at the top of the window.
+- When it opens, it checks GitHub for a new version. If there is one, the **Update** button shows up at the top of the window. Only when you click it and confirm does it download the new version, close, install it and open again. Your key and your preferences stay.
 
 ## What about Kefir?
 

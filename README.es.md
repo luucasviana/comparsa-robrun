@@ -110,7 +110,7 @@ fim -->
 - La voz se convierte en texto en tu propia PC. El sonido no se graba ni se envía.
 - Al servicio de tu clave solo va texto: lo que dicen, lo que escribes, las respuestas que eliges y tu tono. Mientras está encendido, oye todo lo que suena en la PC: lo que se dice en otro idioma en una llamada de Discord o en un video también va.
 - Tu clave queda cifrada en tu PC.
-- Al abrirse, mira en GitHub si salió una versión nueva. Si salió, aparece el botón **Actualizar** arriba en la ventana.
+- Al abrirse, mira en GitHub si salió una versión nueva. Si salió, aparece el botón **Actualizar** arriba en la ventana. Solo cuando haces clic y confirmas, descarga la versión nueva, se cierra, la instala y se abre de nuevo. Tu clave y tus preferencias se mantienen.
 
 ## ¿Y Kefir?
 

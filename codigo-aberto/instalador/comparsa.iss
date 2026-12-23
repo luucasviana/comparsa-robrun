@@ -3,6 +3,8 @@
 
 #define Repositorio "https://github.com/luucasviana/comparsa-robrun"
 #define Abre "Filename: ""{app}\python\pythonw.exe""; Parameters: """"""{app}\app\abrir.py""""""; WorkingDir: ""{app}\app"""
+; O nome que a janela (moldura.py) segura enquanto está aberta.
+#define Janela "Comparsa http://127.0.0.1:8765"
 #define Atalho Abre + "; IconFilename: ""{app}\app\comparsa.ico""; Comment: ""{cm:Comentario}""; AppUserModelID: ""Comparsa.Painel"""
 
 [Setup]
@@ -154,6 +156,48 @@ const
 var
   VerdeAteEmbaixo: TPanel;
 
+{ O programa chama com /ATUALIZAR quando a pessoa clica em "Atualizar agora". }
+function Atualizando: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/ATUALIZAR') = 0 then
+      Result := True;
+end;
+
+{ A janela é outro processo e também prende o Python: os dois têm que sair antes da troca. }
+function InitializeSetup: Boolean;
+var
+  Voltas: Integer;
+begin
+  Voltas := 0;
+  while Atualizando and CheckForMutexes('Comparsa.Aberto,{#Janela}') and (Voltas < 300) do
+  begin
+    Sleep(100);
+    Voltas := Voltas + 1;
+  end;
+  Result := Voltas < 300;
+end;
+
+{ Numa atualização, o Comparsa volta sempre: na versão nova ou, se não deu, na que ficou. }
+procedure DeinitializeSetup;
+var
+  Pasta: String;
+  Codigo: Integer;
+begin
+  if not Atualizando then
+    Exit;
+  try
+    Pasta := ExpandConstant('{app}');
+  except
+    Pasta := ExpandConstant('{autopf}\Comparsa');
+  end;
+  if not Exec(Pasta + '\python\pythonw.exe', '"' + Pasta + '\app\abrir.py"', Pasta + '\app', SW_SHOWNORMAL, ewNoWait, Codigo) then
+    ShellExec('open', '{#Repositorio}/releases/latest', '', '', SW_SHOWNORMAL, ewNoWait, Codigo);
+end;
+
 procedure Pintar(Texto: TNewStaticText);
 begin
   Texto.StyleElements := Texto.StyleElements - [seFont];
@@ -212,6 +256,7 @@ begin
   DelTree(Dados + '\webview', True, True, True);
   DelTree(Dados + '\edge', True, True, True);
   DelTree(Dados + '\modelo', True, True, True);
+  DelTree(Dados + '\atualizacao', True, True, True);
   RemoveDir(Dados);
 end;
 

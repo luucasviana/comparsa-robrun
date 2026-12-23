@@ -69,6 +69,15 @@ def abrir_painel(url, pasta):
         return None
 
 
+def fechar_painel(url):
+    """Pede para a janela própria fechar, como no X: assim ela guarda o lugar. O nome da classe é o do moldura.py."""
+    usuario = ctypes.WinDLL("user32")
+    usuario.FindWindowW.restype = wintypes.HWND
+    aberta = usuario.FindWindowW(f"Comparsa {url}", None)
+    if aberta:
+        usuario.PostMessageW(wintypes.HWND(aberta), 0x10, 0, 0)  # WM_CLOSE
+
+
 def abrir_no_edge(url, pasta):
     """Janela própria do Edge. Só a primeira vez diz onde abrir: depois o Edge lembra onde o jogador deixou."""
     ajustes = pasta / "edge/Default/Preferences"  # perfil só do painel

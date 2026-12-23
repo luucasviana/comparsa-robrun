@@ -1,4 +1,4 @@
-"""Número da versão e a conferência no repositório, feita quando o programa abre. Só lê um arquivo pequeno: nunca baixa nem instala nada."""
+"""Número da versão e a conferência no repositório, feita quando o programa abre. Só lê um arquivo pequeno: quem baixa e instala, quando a pessoa manda, é o atualizacao.py."""
 import json
 import re
 import ssl
@@ -8,7 +8,7 @@ import truststore
 
 import textos
 
-VERSAO = "1.0.2"
+VERSAO = "1.0.3"
 REPOSITORIO = "luucasviana/comparsa-robrun"
 FORMATO = re.compile(r"\d{1,4}\.\d{1,4}\.\d{1,4}")
 
@@ -20,6 +20,10 @@ def pagina():
 
 def endereco():
     return f"https://raw.githubusercontent.com/{REPOSITORIO}/main/versao.json"
+
+
+def arquivo(numero):
+    return f"https://github.com/{REPOSITORIO}/releases/download/v{numero}/Comparsa.zip"
 
 
 def mais_nova(a, b=VERSAO):
@@ -39,7 +43,7 @@ def limpar_recado(dados):
 
 
 def conferir(url=None):
-    """{"versao": "1.1.0" ou "", "recado": {...} ou None}, ou None se não deu para saber."""
+    """{"versao": "1.1.0" ou "", "sha256": do Comparsa.zip ou "", "recado": {...} ou None}, ou None se não deu para saber."""
     try:
         # Quem confere o certificado é o Windows: num PC novo, o Python sozinho ainda não teria o do GitHub e o aviso nunca chegaria.
         contexto = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -50,4 +54,5 @@ def conferir(url=None):
             return None
     except (OSError, ValueError, KeyError, TypeError):
         return None
-    return {"versao": numero if mais_nova(numero) else "", "recado": limpar_recado(dados.get("recado"))}
+    sha256 = str(dados.get("sha256", "")).lower()
+    return {"versao": numero if mais_nova(numero) else "", "sha256": sha256 if re.fullmatch(r"[0-9a-f]{64}", sha256) else "", "recado": limpar_recado(dados.get("recado"))}

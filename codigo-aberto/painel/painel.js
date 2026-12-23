@@ -8,7 +8,7 @@ const agora = () => Date.now();
 
 const C = {estado: 'desligado', meuIdioma: 'pt', deles: 'en', personas: [], chaves: [], gasto: {}, novidade: {}};
 const S = {
-  contato: null, tela: 'jogo', volta: 'jogo', ban: false,
+  contato: null, tela: 'jogo', volta: 'jogo', ban: false, atualizar: false,
   falas: [], naFigurinha: null, vazioDesde: 0, avisou: false,
   aba: 'prontas', abaAuto: true, sug: null, diga: null, fecharDiga: false,
   dizendo: false, vez: 0, erroCampo: '', chave: {}, removendo: '', tom: null, erroTom: false, apagando: 0, naoSalvou: false,
@@ -126,6 +126,7 @@ const EVENTOS = {
   inicio(d) {
     if (S.sessao && S.sessao !== d.sessao) esvaziar(); // o programa foi reaberto: os números das falas recomeçam
     for (const f of S.falas) if (!resolvida(f)) f.codigo = 'falha'; // sem contato, a tradução pode ter se perdido
+    if (C.atualizacao?.fase === 'instalando' && S.sessao !== d.sessao) { location.reload(); return; } // no Edge, esta página é a da versão anterior
     const primeira = S.contato === null;
     S.sessao = d.sessao; S.contato = true;
     EVENTOS.estado(d); C.chegando = d.chegando; C.semsom = d.semsom;
@@ -174,6 +175,14 @@ const EVENTOS = {
   },
   gasto(d) { C.gasto = {dolares: d.dolares, falasHoje: d.falasHoje}; },
   versao(d) { C.novidade = d.valor; },
+  atualizacao(d) {
+    const antes = C.atualizacao?.fase, fase = d.valor?.fase;
+    C.atualizacao = d.valor;
+    if (fase === antes) return;
+    S.atualizar = false;
+    const aviso = avisoDeVersao();
+    if (aviso) escrever($('anuncio'), `${aviso.grande} ${aviso.apoio}`);
+  },
   ajustes(d) { aplicar(d); }, // mudou aqui, na outra janela ou quando a chave terminou de ser conferida
   limpar() { esvaziar(); },
 };
@@ -210,10 +219,25 @@ function daFala(f) {
   return {...emIngles, quando: quando('quandoSemTraducao'), apoio: !parou && erroDe(f.codigo, f.quem), rosto: 'ouvindo', ...espera, ...cinza,
     acao: (noGuia() ? f.codigo !== 'recusa' : ['demora', 'falha'].includes(f.codigo)) && botao(T('tentar'), 'refazerFala', {disabled: f.refazendo})};
 }
+function avisoDeVersao() {
+  const a = C.atualizacao, versao = C.novidade.versao, mb = n => Math.round(n / 1048576);
+  const base = {rosto: 'traduzindo', classe: 'descansa', maximo: .46};
+  const depois = (texto, lima) => botao(T(texto), 'depoisAtualizar', {}, lima);
+  if (a?.fase === 'instalando') return {...base, grande: T('instalandoVersao'), apoio: T('instalandoVersaoApoio')};
+  if (a?.fase === 'baixando') return {...base, grande: T('baixandoVersao', {versao}), barra: a.total ? Math.floor(a.feito / a.total * 100) : 0,
+    apoio: a.total ? T('baixandoVersaoApoio', {feito: mb(a.feito), total: mb(a.total)}) : T('umSegundo'), acao: depois('cancelar')};
+  if (a?.fase === 'erro') return {...base, rosto: 'desligado', grande: T('erroAtualizar'), apoio: T('erroAtualizarApoio'),
+    acao: [botao(T('tentar'), 'atualizarAgora', {}, '.lima'), sai(T('baixarPeloSite'), 'versao'), depois('depois')]};
+  return S.atualizar && {rosto: 'ouvindo', classe: 'centro', maximo: .5, grande: T('atualizarGrande', {versao}), apoio: T('atualizarApoio'),
+    acao: [botao(T('atualizarAgora'), 'atualizarAgora', {}, '.lima'), depois('depois')]};
+}
 function figurinha() {
   const calma = {rosto: 'ouvindo', classe: 'centro', maximo: .5}, f = naTela(), espera = S.falas.findLast(x => !resolvida(x));
+  if (C.atualizacao?.fase === 'instalando') return avisoDeVersao(); // o contato some porque o programa fechou para trocar
   if (!S.contato) return {grande: T('semContatoGrande'), apoio: T('semContatoApoio'), rosto: 'desligado', classe: 'descansa centro', maximo: .46};
   if (S.ban) return {...calma, grande: T('banGrande'), apoio: T('banApoio'), acao: botao(T('entendi'), 'ban', {'data-foco': 'entendi'})};
+  const versao = avisoDeVersao();
+  if (versao) return versao;
   if (S.tela === 'conta') return {...calma, grande: T('contaGrande'), apoio: T('contaApoio')};
   if (S.tela === 'chaves') return {...calma, grande: T('chavesGrande'), apoio: T('chavesApoio')};
   if (S.tela === 'passo2') return {...calma, grande: T('tomGrande'), apoio: T('tomApoio'), quando: C.temChave && T('conectou', {quem: NOMES[C.quemTraduz]})};
@@ -422,8 +446,8 @@ function desenharTopo() {
   const link = (texto, pagina, endereco) => el('a', {href: endereco, 'data-acao': 'abrir', 'data-pagina': pagina, 'data-foco': pagina}, texto);
   por($('creditos'), T('feitoPor') + ' ', link('@luucasviana', 'lucas', 'https://x.com/luucasviana'),
     el('span.convite', null, ' · ', link(T('seguir'), 'seguir', 'https://x.com/intent/follow?screen_name=luucasviana')), ' · ' + T('apoio') + ' ', link('Yowpi Tech', 'yowpi', 'https://yowpi.com'));
-  const nova = C.novidade.versao;
-  por($('novidade'), nova ? el('button.atualizar', {type: 'button', 'data-acao': 'abrir', 'data-pagina': 'versao', 'aria-label': T('atualizarPara', {versao: nova})}, T('atualizar')) : []);
+  const nova = !S.atualizar && (!C.atualizacao || C.atualizacao.fase === 'erro') && C.novidade.versao;
+  por($('novidade'), nova ? el('button.atualizar', {type: 'button', 'data-acao': C.novidade.umClique ? 'atualizar' : 'abrir', 'data-pagina': 'versao', 'data-foco': 'atualizar', 'aria-label': T('atualizarPara', {versao: nova})}, T('atualizar')) : []);
 }
 
 // Na janela própria (moldura.py) não há barra do Windows: a dos créditos faz o papel dela, mesmo sem contato com o programa.
@@ -461,7 +485,13 @@ const ACOES = {
   voltar() { const sai = S.volta === 'jogo'; irPara(S.volta, 'jogo'); desenhar(); sai ? focar('ajustes') : titulo(); },
   verQuem() { if (noGuia()) return ACOES.conta(); irPara('quem', S.tela === 'ajustes' ? 'ajustes' : 'jogo'); desenhar(); titulo(); },
   verTons() { irPara('tons', 'ajustes'); desenhar(); titulo(); },
-  ban() { S.ban = !S.ban; desenhar(); focar('ban'); if (S.ban) { $('cartao').scrollIntoView({block: 'nearest'}); escrever($('anuncio'), `${T('banGrande')} ${T('banApoio')}`); } },
+  ban() { S.ban = !S.ban; S.atualizar = false; desenhar(); focar('ban'); if (S.ban) { $('cartao').scrollIntoView({block: 'nearest'}); escrever($('anuncio'), `${T('banGrande')} ${T('banApoio')}`); } },
+  atualizar() { // no erro, o aviso já está na tela, com o que fazer
+    S.ban = false; S.atualizar = !C.atualizacao; desenhar(); focar('atualizarAgora'); $('cartao').scrollIntoView({block: 'nearest'});
+    const aviso = avisoDeVersao(); escrever($('anuncio'), `${aviso.grande} ${aviso.apoio}`);
+  },
+  atualizarAgora() { S.atualizar = false; C.atualizacao = {fase: 'baixando', feito: 0, total: 0}; post('/atualizar').catch(() => { C.atualizacao = {fase: 'erro'}; desenhar(); }); desenhar(); focar('depoisAtualizar'); },
+  depoisAtualizar() { S.atualizar = false; if (C.atualizacao) tentar('/atualizar/cancelar'); C.atualizacao = null; desenhar(); focar('atualizar'); },
   recado() { C.novidade = {...C.novidade, recado: null}; tentar('/recado'); },
   abrir(b) { tentar('/abrir', {pagina: b.dataset.pagina}); },
   abrirFala(b) { const f = S.falas.find(x => x.id === Number(b.dataset.id)); if (f) f.aberta = !f.aberta; },
@@ -571,7 +601,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !e.target.closest('select:open')) { // lista aberta: o Esc é dela
-    if (S.ban) ACOES.ban(); else if (S.tela === 'tons' && S.tom != null) ACOES.cancelarTom(); else if (['ajustes', 'quem', 'tons'].includes(S.tela)) ACOES.voltar(); else if (S.diga) ACOES.fecharDiga();
+    if (S.ban) ACOES.ban(); else if (S.atualizar) ACOES.depoisAtualizar(); else if (S.tela === 'tons' && S.tom != null) ACOES.cancelarTom(); else if (['ajustes', 'quem', 'tons'].includes(S.tela)) ACOES.voltar(); else if (S.diga) ACOES.fecharDiga();
     desenhar();
   } else if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) && e.target.role === 'tab') {
     e.preventDefault(); ACOES.aba({dataset: {v: {Home: 'sugestoes', End: 'prontas'}[e.key] ?? (S.aba === 'sugestoes' ? 'prontas' : 'sugestoes')}});

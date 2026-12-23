@@ -5,6 +5,7 @@ Rodar com o Python do ambiente do Comparsa, que é de onde saem as bibliotecas j
 Precisa do Inno Setup 7 (jrsoftware.org). Sai um Comparsa.zip com o instalador e os três LEIA-ME.
 """
 import compileall
+import hashlib
 import importlib.metadata as metadados
 import os
 import py_compile
@@ -153,11 +154,16 @@ def montar_zip(saida):
             junto.writestr(nome, texto.encode("utf-8-sig"), zipfile.ZIP_DEFLATED)
 
 
+def anunciar(saida):
+    """É o arquivo que o botão "Atualizar" lê no GitHub. O sha256 é o que o programa confere: o zip publicado tem que ser exatamente este."""
+    sha256 = hashlib.sha256((saida / "Comparsa.zip").read_bytes()).hexdigest()
+    (RAIZ / "versao.json").write_text(f'{{"versao": "{versao()}", "sha256": "{sha256}"}}\n', encoding="utf-8")
+
+
 if __name__ == "__main__":
     trabalho, saida = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
-    # É o arquivo que o botão "Atualizar" lê no GitHub. A versão se muda só no versao.py.
-    (RAIZ / "versao.json").write_text(f'{{"versao": "{versao()}"}}\n', encoding="utf-8")
     montar_pacote(trabalho / "pacote")
     montar_instalador(trabalho, saida)
     montar_zip(saida)
+    anunciar(saida)
     print(f"{saida / 'Comparsa.zip'}: {(saida / 'Comparsa.zip').stat().st_size / 1024 / 1024:.0f} MB")

@@ -110,7 +110,7 @@ fim -->
 - A fala vira texto no seu próprio PC. O som não é gravado nem enviado.
 - Para o serviço da sua chave vai só texto: as falas, o que você escreve, as respostas que escolhe e o seu tom. Enquanto está ligado, ele ouve tudo que toca no PC: a fala em outro idioma de uma chamada no Discord ou de um vídeo também vai.
 - A sua chave fica criptografada no seu PC.
-- Quando abre, ele olha no GitHub se saiu versão nova. Se saiu, aparece o botão **Atualizar** no alto da janela.
+- Quando abre, ele olha no GitHub se saiu versão nova. Se saiu, aparece o botão **Atualizar** no alto da janela. Só quando você clica e confirma, ele baixa a versão nova, fecha, instala e abre de novo. A sua chave e as suas preferências continuam.
 
 ## E a Kefir?
 

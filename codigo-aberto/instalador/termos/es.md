@@ -14,7 +14,7 @@ No interfiere en nada con el juego. Lo único que aprovecha del juego es el soni
 
 El sonido se convierte en texto en tu propia PC y no se graba ni se envía. Para traducir y sugerir respuestas, solo va texto al servicio de inteligencia artificial que elijas (Google, Claude o GPT), con tu clave: lo que dicen, lo que escribes, las respuestas que eliges y tu tono. Mientras está encendido, Comparsa oye todo lo que suena en la PC, no solo el juego. Por eso, lo que se dice en otro idioma en una llamada de Discord o en un video también se convierte en texto y va a ese servicio. Cada servicio tiene sus propias reglas de edad, de precio y de uso de los textos. Google, por ejemplo, exige 18 años y, en el plan gratis, puede leer los textos para mejorar sus productos.
 
-El programa también usa internet para descargar, la primera vez, la parte que reconoce la voz, y para ver si salió una versión nueva.
+El programa también usa internet para descargar, la primera vez, la parte que reconoce la voz, y para ver si salió una versión nueva. Si salió, solo la descarga e instala cuando haces clic en Actualizar y confirmas.
 
 ## Kefir
 

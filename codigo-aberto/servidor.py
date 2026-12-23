@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import atualizacao
 import chave as cofre
 import janela
 import preferencias
@@ -64,6 +65,9 @@ class App:
         self.sem_painel = 0              # voltas seguidas do vigia sem nenhum painel aberto
         self.sair = None                 # sem a janela preta e com o painel no Edge: como fechar o programa
         self.proxima_versao = 0.0
+        self.um_clique = atualizacao.instalado()
+        self.atualizacao = None          # {"fase": "baixando", "instalando" ou "erro"} durante a troca de versão
+        self.fechar = lambda: None       # fecha a janela e o programa, para o instalador trocar os arquivos
         self.atalho_livre = True
         self.tradutor = tradutor or Tradutor()
         self.tradutor.meu, self.tradutor.qualidade = self.config["meuIdioma"], self.config["qualidade"]
@@ -99,6 +103,7 @@ class App:
                 "temChave": self.tradutor.servico is not None,  # a chave em si nunca volta ao painel
                 "chaves": self._guardadas(),
                 "deles": self._idioma_deles(), "parada": self._parada(), "gasto": self._gasto(), "novidade": self.novidade(),
+                "atualizacao": self.atualizacao and dict(self.atualizacao),
                 **{c: self.config[c] for c in campos}}
 
     def _erro(self, erro):
@@ -397,6 +402,7 @@ class App:
         guardado = self.config["versao"]
         numero, recado = str(guardado.get("versao", "")), versao.limpar_recado(guardado.get("recado"))
         return {"versao": numero if versao.FORMATO.fullmatch(numero) and versao.mais_nova(numero) else "",
+                "umClique": self.um_clique,
                 "recado": recado if recado and recado["id"] != guardado.get("lido") else None}
 
     def conferir_versao(self, url=None):
@@ -414,6 +420,49 @@ class App:
         if recado:
             self._guardar(versao={**self.config["versao"], "lido": recado["id"]})
         self.emitir("versao", valor=self.novidade())
+
+    def atualizar(self):
+        """A pessoa mandou trocar de versão. Segundo clique e segunda janela não começam outra."""
+        with self.trava:
+            if not self.um_clique or self.atualizacao and self.atualizacao["fase"] != "erro":
+                return
+            pedido = self.atualizacao = {"fase": "baixando", "feito": 0, "total": 0}
+            self.emitir("atualizacao", valor=dict(pedido))
+        threading.Thread(target=self._trocar_versao, args=(pedido,), daemon=True).start()
+
+    def cancelar_atualizacao(self):
+        with self.trava:
+            if self.atualizacao and self.atualizacao["fase"] != "instalando":
+                self.atualizacao = None
+                self.emitir("atualizacao", valor=None)
+
+    def _trocar_versao(self, pedido):
+        def contar(**dados):
+            """Devolve False se a pessoa cancelou no meio: o pedido dela não é mais este."""
+            with self.trava:
+                if self.atualizacao is not pedido:
+                    return False
+                pedido.update(dados)
+                self.emitir("atualizacao", valor=dict(pedido))
+                return True
+
+        def andar(feito, total):
+            if feito == total or feito * 100 // total != pedido["feito"] * 100 // (pedido["total"] or total):
+                contar(feito=feito, total=total)
+        try:
+            achado = versao.conferir()  # de novo: o número e a conferência do arquivo têm que ser do mesmo lançamento
+            if not achado or not achado["versao"] or not achado["sha256"]:
+                raise OSError("não há versão nova para baixar")
+            instalador = atualizacao.baixar(versao.arquivo(achado["versao"]), achado["sha256"], DADOS / "atualizacao", andar,
+                                            lambda: self.atualizacao is not pedido)
+            if contar(fase="instalando"):
+                atualizacao.instalar(instalador, self.config["meuIdioma"])
+                self.fechar()
+        except atualizacao.Cancelou:
+            pass
+        except Exception as erro:
+            print(f"Não consegui atualizar: {type(erro).__name__}: {erro}")
+            contar(fase="erro")
 
     def vigiar(self):
         """De vez em quando: solta o limite do dia na hora em que ele zera, desliga se fecharam o painel e procura versão nova."""
@@ -554,6 +603,10 @@ class Pedido(BaseHTTPRequestHandler):
             app.abrir(str(dados.get("pagina", "")))
         elif self.path == "/recado":
             app.ler_recado()
+        elif self.path == "/atualizar":
+            app.atualizar()
+        elif self.path == "/atualizar/cancelar":
+            app.cancelar_atualizacao()
         elif self.path == "/credito":
             app.conferir_credito()
         elif self.path == "/preparar":
@@ -610,6 +663,13 @@ def sair_com_o_painel(app, painel, sair=os._exit):
     app.sair = sair  # a janela não é nossa filha: quem percebe que ela fechou é o vigia
 
 
+def fechar_tudo(url, sair=os._exit, espera=3):
+    """Fecha a janela, que guarda o lugar dela, e depois o programa. O instalador só começa a trocar os arquivos quando os dois saem."""
+    janela.fechar_painel(url)
+    time.sleep(espera)
+    sair(0)
+
+
 def main(sem_terminal=False):
     url = f"http://127.0.0.1:{PORTA}"
     DADOS.mkdir(parents=True, exist_ok=True)
@@ -632,6 +692,8 @@ def main(sem_terminal=False):
         if painel:
             painel.terminate()
         raise
+    app.fechar = lambda: fechar_tudo(url)
+    atualizacao.limpar(DADOS / "atualizacao")
     app.atalho_livre = janela.escutar_atalho(app.alternar)
     app.ouvinte.preparar()
     app.vigiar()

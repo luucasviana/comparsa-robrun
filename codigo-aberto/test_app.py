@@ -457,13 +457,13 @@ class TestNovidade(ComApp):
         self.addCleanup(setattr, servidor.versao, "conferir", original)
         self.app.conferir_versao()
         self.app.conferir_versao()  # já conferiu: só de novo amanhã, ou quando abrir outra vez
-        self.assertEqual(self.evento("versao")["valor"], {"versao": "9.0.0", "recado": recado})
+        self.assertEqual(self.evento("versao")["valor"], {"versao": "9.0.0", "umClique": False, "recado": recado})
         achados.append({"versao": "9.0.1", "recado": recado})
         reaberto = self.novo_app()
         reaberto.conferir_versao()
         self.assertEqual((reaberto.novidade()["versao"], achados), ("9.0.1", []))
         self.app.ler_recado()
-        self.assertEqual(self.novo_app().resumo()["novidade"], {"versao": "9.0.0", "recado": None})
+        self.assertEqual(self.novo_app().resumo()["novidade"], {"versao": "9.0.0", "umClique": False, "recado": None})
         self.app.config["versao"]["versao"] = servidor.versao.VERSAO  # depois de atualizar, o aviso some
         self.assertEqual(self.app.novidade()["versao"], "")
 
@@ -486,6 +486,71 @@ class TestNovidade(ComApp):
         servidor.versao.urllib.request.urlopen = lambda *a, **k: pedidos.append(k) or io.BytesIO(b'{"versao": "9.0.0"}')
         self.assertEqual(servidor.versao.conferir()["versao"], "9.0.0")
         self.assertIsInstance(pedidos[0].get("context"), truststore.SSLContext)
+
+
+class TestAtualizar(ComApp):
+    def setUp(self):
+        super().setUp()
+        self.app.um_clique = True
+        self.fez, self.achado = [], {"versao": "9.0.0", "sha256": "a" * 64, "recado": None}
+        self.app.fechar = lambda: self.fez.append("fechou")
+        self.no_lugar(servidor.versao, "conferir", lambda url=None: self.achado)
+        self.no_lugar(servidor.atualizacao, "baixar", self.baixar)
+        self.no_lugar(servidor.atualizacao, "instalar", lambda arquivo, idioma: self.fez.append((arquivo, idioma)))
+        self.no_lugar(servidor, "print", lambda *_: None)
+        self.segura = None
+
+    def no_lugar(self, onde, nome, valor):
+        self.addCleanup(lambda a=getattr(onde, nome, None): setattr(onde, nome, a) if a else delattr(onde, nome))
+        setattr(onde, nome, valor)
+
+    def baixar(self, url, sha256, pasta, ao_andar, cancelado):
+        self.fez.append((url, sha256))
+        ao_andar(50, 100)
+        if self.segura:
+            self.segura.wait(5)
+        if cancelado():
+            raise servidor.atualizacao.Cancelou
+        return "setup"
+
+    def fases(self):
+        return [e["valor"] and e["valor"]["fase"] for e in self.calma(0.3) if e["tipo"] == "atualizacao"]
+
+    def test_baixa_instala_e_fecha(self):
+        self.app.atualizar()
+        self.assertEqual(self.fases(), ["baixando", "baixando", "instalando"])
+        self.assertEqual(self.fez, [("https://github.com/luucasviana/comparsa-robrun/releases/download/v9.0.0/Comparsa.zip", "a" * 64), ("setup", "pt"), "fechou"])
+        self.app.cancelar_atualizacao()  # tarde demais
+        self.assertEqual(self.app.resumo()["atualizacao"]["fase"], "instalando")
+
+    def test_segundo_clique_nao_baixa_de_novo_e_cancelar_para(self):
+        self.segura = threading.Event()
+        self.app.atualizar()
+        self.app.atualizar()
+        self.calma()
+        self.app.cancelar_atualizacao()
+        self.segura.set()
+        self.assertEqual(self.fases(), [None])
+        self.assertEqual(len(self.fez), 1)
+        self.app.atualizar()  # e dá para começar outra vez
+        self.assertEqual(self.fases()[-1], "instalando")
+
+    def test_se_falhar_o_programa_continua_aberto(self):
+        def barrado(*_):
+            raise OSError("o Windows não deixou")
+        servidor.atualizacao.instalar = barrado
+        self.app.atualizar()
+        self.assertEqual(self.fases()[-1], "erro")
+        for self.achado in (None, {"versao": "", "sha256": "a" * 64}, {"versao": "9.0.0", "sha256": ""}):
+            self.app.atualizar()
+            self.assertEqual(self.fases()[-1], "erro")
+        self.assertEqual(len(self.fez), 1)
+        self.assertNotIn("fechou", self.fez)
+
+    def test_rodando_pelo_codigo_nao_instala_nada(self):
+        self.app.um_clique = False
+        self.app.atualizar()
+        self.assertEqual((self.fases(), self.fez), ([], []))
 
 
 class TestPainelFechado(ComApp):
@@ -572,6 +637,14 @@ class TestRotas(ComApp):
             self.assertEqual(self.pedir("/abrir", {"pagina": ruim})[0], 400, ruim)
         self.assertEqual(self.abertos, ["ms-settings:sound", "https://yowpi.com", "https://github.com/luucasviana/comparsa-robrun/releases/latest",
                                         "https://x.com/intent/follow?screen_name=luucasviana"])
+
+    def test_atualizar_e_cancelar_tem_rota(self):
+        pedidos = []
+        self.app.atualizar, self.app.cancelar_atualizacao = lambda: pedidos.append("sim"), lambda: pedidos.append("não")
+        self.assertEqual([self.pedir(r, {})[0] for r in ("/atualizar", "/atualizar/cancelar")], [200, 200])
+        self.assertEqual(pedidos, ["sim", "não"])
+        self.assertEqual(self.pedir("/atualizar", {}, Origin="https://exemplo.com")[0], 403)
+        self.assertEqual(len(pedidos), 2)
 
     def test_so_entrega_arquivos_do_painel(self):
         codigo, _, cabecalhos = self.pedir("/arquivos/painel.css")

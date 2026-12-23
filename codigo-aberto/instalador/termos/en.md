@@ -14,7 +14,7 @@ It doesn't interfere with the game in any way. The only thing it takes from the 
 
 The sound becomes text on your own PC and is never recorded or sent. To translate and suggest replies, only text goes to the artificial intelligence service you choose (Google, Claude or GPT), with your key: what people say, what you write, the replies you choose and your tone. While it's on, Comparsa hears everything your PC plays, not just the game. So speech in another language from a Discord call or a video also becomes text and goes to that service. Each service has its own rules about age, price and how it uses the text. Google, for example, requires you to be 18 and, on the free plan, may read the text to improve its products.
 
-The program also uses the internet to download, the first time, the part that recognizes speech, and to check for new versions.
+The program also uses the internet to download, the first time, the part that recognizes speech, and to check for new versions. If there is one, it only downloads and installs it when you click Update and confirm.
 
 ## Kefir
 
