@@ -1,0 +1,319 @@
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800; font-display: block; src: url(/arquivos/barlow-condensed-800-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 800; font-display: block; src: url(/arquivos/barlow-condensed-800-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 500; font-display: block; src: url(/arquivos/barlow-semi-condensed-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 500; font-display: block; src: url(/arquivos/barlow-semi-condensed-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 600; font-display: block; src: url(/arquivos/barlow-semi-condensed-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 600; font-display: block; src: url(/arquivos/barlow-semi-condensed-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 700; font-display: block; src: url(/arquivos/barlow-semi-condensed-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 700; font-display: block; src: url(/arquivos/barlow-semi-condensed-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* Medidas fixas por classe de tela (--k), nunca fluidas. Letra de peso 600 entre 18,2 e 19,2px perde o pingo do i: o --k passa longe disso. A fala é a única parte que cresce para ocupar o que sobra. */
+:root{
+  color-scheme:dark;
+  --pagina:#1E1E1D;--superficie:#2B2B29;--superficie-2:#363633;--fio:#45443F;--borda:#85837A;--fundo-campo:#151514;
+  --texto:#F6F4EC;--texto-2:#B9B7AC;--texto-3:#A5A399;--lima:#CBF734;--grafite:#1C1D1F;
+  --papel:#F1EBDC;--papel-2:#5E5A50;--perigo:#DC2F24;
+  --titulo:'Barlow Condensed','Arial Narrow',sans-serif;--leitura:'Barlow Semi Condensed','Segoe UI',sans-serif;
+  --k:.55;
+  --margem:max(16px,calc(56px*var(--k)));--g1:max(8px,calc(12px*var(--k)));--g2:max(10px,calc(24px*var(--k)));--g3:max(16px,calc(44px*var(--k)));
+  --bt:max(44px,calc(56px*var(--k)));--aba:max(44px,calc(64px*var(--k)));--linha:max(68px,calc(128px*var(--k)));--campo:max(48px,calc(72px*var(--k)));
+  --t-nome:max(26px,calc(50px*var(--k)));--t-ui:max(15px,calc(28px*var(--k)));--t-aba:max(16px,calc(30px*var(--k)));
+  --t-antes:max(17px,calc(34px*var(--k)));--l-antes:max(24px,calc(44px*var(--k)));--t-tempo:max(14px,calc(26px*var(--k)));
+  --t-pt:max(15px,calc(30px*var(--k)));--t-som:max(24px,calc(50px*var(--k)));--t-en:max(14px,calc(27px*var(--k)));--t-orig:max(16px,calc(32px*var(--k)));
+  --mascote:max(88px,calc(200px*var(--k)));--raio:max(22px,calc(40px*var(--k)));--raio-2:max(10px,calc(14px*var(--k)));
+  --n-antes:3;--selo:max(30px,calc(44px*var(--k)));--t-selo:max(14px,calc(20px*var(--k))); /* em 12,5, 13 e 19px esta fonte perde o pingo do i */
+  --h-vez:calc(var(--bt) + var(--g2)*2 + var(--aba) + var(--linha)*3 + 4px + var(--g3) + var(--l-antes) + var(--g1) + var(--campo) + var(--g2) + var(--l-antes));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;background:var(--pagina);overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--borda) transparent}
+/* clip, e não só hidden: o mascote passa da borda por um instante quando cola, e no celular isso encolhia a página inteira */
+body{height:100dvh;overflow-x:clip;padding:0 var(--margem);display:grid;grid-template:"selo" auto "topo" auto "palco" minmax(200px,1fr) "antes" auto "vez" auto / minmax(0,1fr);
+  background:var(--pagina);color:var(--texto);font:500 var(--t-ui)/1.3 var(--leitura);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;background:none;border:0;border-radius:0}
+button,select{cursor:pointer}
+::selection{background:var(--lima);color:var(--grafite)}
+input,textarea{caret-color:var(--lima)}
+:focus-visible{outline:max(3px,calc(4px*var(--k))) solid var(--lima);outline-offset:3px}
+h1,h2{font:italic 800 var(--t-nome)/1 var(--titulo);white-space:nowrap}
+.botao{height:var(--bt);padding:0 calc(var(--bt)*.39);border:2px solid var(--borda);border-radius:var(--raio-2);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:.4em}
+.botao:where(:not(:disabled)):hover{background:var(--superficie-2)}
+.icone{width:var(--bt);padding:0}
+[aria-expanded=true]{background:var(--superficie-2);border-color:var(--texto)}
+.botao svg,.seta{width:1.07em;height:1.07em;flex:none}
+.lima{background:var(--lima);border-color:var(--lima);color:var(--grafite);font-weight:700}
+.lima:hover{background:#D9FF52}
+/* só para confirmar que algo vai ser apagado: a mudança de cor avisa que o primeiro clique já valeu */
+.perigo{background:var(--perigo);border-color:var(--perigo);color:#FFF;font-weight:700}
+.perigo:hover{background:#C4271C}
+/* sair da tela nunca disputa com a ação dela */
+.volta{border-color:transparent;padding:0 calc(var(--bt)*.25);margin-right:calc(var(--bt)*-.25);gap:.15em;color:var(--texto-2)}
+.volta:hover{color:var(--texto)}
+.volta svg{transform:scaleX(-1)}
+
+[hidden]{display:none!important}
+main,.recheio,.aba-aberta{display:contents}
+.moldes{position:absolute;width:0;height:0}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* barra de créditos: sempre lá, sem disputar com a fala. Só o "Atualizar" chama atenção */
+.selo{grid-area:selo;margin-inline:calc(var(--margem)*-1);padding:0 calc(var(--margem)*.5);min-height:var(--selo);display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center;background:#181817;color:var(--texto-3);font-size:var(--t-selo);line-height:1.3}
+.selo p{grid-column:2;padding-inline:10px;white-space:nowrap;overflow-x:clip;text-overflow:ellipsis} /* centrado enquanto cabe; depois cede para a esquerda */
+.selo div{grid-column:3;justify-self:end;display:flex;align-items:center}
+.selo a{color:inherit;font-weight:600;text-decoration:none;padding:.35em .1em}
+.selo a:focus-visible{outline-width:2px;outline-offset:0}
+.selo a:hover{color:var(--lima);text-decoration:underline;text-underline-offset:.2em}
+.atualizar{position:relative;height:calc(var(--selo)*.74);padding:0 .8em;border-radius:99px;background:var(--lima);color:var(--grafite);font-weight:700;white-space:nowrap}
+.atualizar::after{content:"";position:absolute;inset:calc((44px - var(--selo)*.74)/-2) -4px} /* área de toque maior que o desenho */
+.atualizar:hover{background:#D9FF52}
+/* janela própria: a barra de créditos também arrasta, minimiza, aumenta e fecha. O vermelho continua só para apagar */
+.moldura{--selo:max(34px,calc(44px*var(--k)))}
+html:has(.moldura){scroll-padding-top:52px} /* a barra fica presa no alto: o que recebe foco não para embaixo dela */
+.moldura .selo{position:sticky;top:0;z-index:3;padding-inline:0;app-region:drag;user-select:none}
+.moldura .selo :is(a,button){app-region:no-drag}
+.moldura .atualizar{margin-right:var(--g1)}
+#janela{display:flex}
+#janela button{position:relative;width:max(44px,calc(56px*var(--k)));height:var(--selo);display:grid;place-items:center;color:var(--texto-2)}
+#janela button::after{content:"";position:absolute;inset:0 0 min(0px,calc(var(--selo) - 44px))} /* o toque passa um pouco da barra */
+#janela button:hover{background:var(--superficie-2);color:var(--texto)}
+#janela svg{width:max(16px,calc(22px*var(--k)));height:max(16px,calc(22px*var(--k)))}
+
+/* topo */
+header{grid-area:topo;display:flex;align-items:center;gap:var(--g2);padding:calc(var(--margem)*.7) 0 max(26px,calc(72px*var(--k)))}
+.situacao{display:flex;align-items:center;gap:.45em;font-weight:600;min-width:0;white-space:nowrap}
+.medidor{display:flex;align-items:center;gap:.14em;height:1.07em}
+.medidor i{width:.18em;height:100%;border-radius:.1em;background:currentColor;transform:scaleY(var(--v,.16))} /* sem transição: com o jogo aberto, cada quadro a mais custa */
+.topo-botoes{margin-left:auto;display:flex;gap:var(--g1)}
+.limpar{margin-right:var(--g1)}
+
+/* a figurinha: o que eles falaram */
+.sem-antes .cartao{margin-bottom:calc(var(--g3)*1.35)}
+.cartao{grid-area:palco;position:relative;min-height:0;color:var(--grafite)}
+.figurinha{position:absolute;inset:0;filter:drop-shadow(0 2px 2px rgb(0 0 0/.35)) drop-shadow(0 calc(18px*var(--k)) calc(26px*var(--k)) rgb(0 0 0/.3))}
+.papel{position:absolute;inset:0;background:var(--papel);border-radius:var(--raio)}
+.mascote{position:absolute;width:var(--mascote);height:var(--mascote);right:calc(var(--mascote)*-.12);top:calc(var(--mascote)*-.18);--halo:var(--papel)}
+.halo{fill:var(--halo);stroke:var(--halo)}
+.cola{animation:cola .22s cubic-bezier(.16,1,.3,1)}
+@keyframes cola{from{transform:translate(6%,-10%) rotate(9deg) scale(1.16)}}
+.quando{position:absolute;left:var(--margem);top:calc(var(--margem)*.75);font-weight:600;color:var(--papel-2)}
+.quando b{font-size:1.15em;font-weight:700;color:var(--grafite)}
+/* a fala começa sempre na mesma altura: o olho não procura onde ler */
+.fala{position:absolute;inset:calc(var(--mascote)*.74) var(--margem) var(--margem);display:flex;flex-direction:column;gap:calc(var(--t-orig)*.8)}
+.cartao .ao-lado{top:calc(var(--margem)*.75 + var(--t-ui)*1.3 + var(--g1));padding-right:calc(var(--mascote)*.68)}
+.grande{font-weight:700;line-height:1.06;letter-spacing:-.012em}
+.grande span{display:inline-block;text-wrap:balance}
+.apoio{font-size:var(--t-orig);line-height:1.25;color:var(--papel-2)}
+.com-acao{gap:calc(var(--t-orig)*1.35)}
+.sobra{overflow-y:auto;scrollbar-width:thin}
+.espera .grande{color:#6E695D}
+.centro .fala,.cartaz .fala{justify-content:safe center}
+.longa:not(.com-acao) .original{display:none} /* no aviso de parada, o inglês é tudo que sobrou da fala: fica */
+.corrida .cartao .grande{overflow-wrap:anywhere}
+.corrida .cartao .grande span{display:inline;text-wrap:wrap}
+.acao{display:flex;flex-wrap:wrap;align-items:center;gap:var(--g2);font-size:var(--t-orig);color:var(--papel-2)}
+.cartao .botao{border:max(3px,calc(4px*var(--k))) solid var(--grafite);color:var(--grafite);font-size:var(--t-orig);font-weight:700}
+.cartao .botao:hover{background:#0000000f}
+.cartao .lima{height:calc(var(--bt)*1.55);padding:0 calc(var(--bt)*.7);font-size:calc(var(--t-orig)*1.3);border-radius:calc(var(--raio-2)*1.3)}
+.cartao .lima:hover{background:#D9FF52}
+.cartao .lima:disabled{background:none;border-color:var(--papel-2);color:var(--papel-2)} /* esperando o download: não pode parecer que já dá para tocar */
+.cartao :focus-visible{outline-color:var(--grafite)}
+/* papel claro só para fala nova; descansando, a figurinha escurece e não vira lâmpada do lado do jogo */
+.descansa{--papel:#C9C0AB;--papel-2:#45413A}
+.velha .grande{color:#504B40}
+.barra{appearance:none;border:0;width:100%;height:calc(20px*var(--k));min-height:10px;border-radius:99px;background:#1C1D1F26;overflow:hidden}
+.barra::-webkit-progress-bar{background:none}
+.barra::-webkit-progress-value{background:var(--grafite);border-radius:99px}
+
+/* falas anteriores: a mais nova em até duas linhas, as outras em uma */
+.antes{grid-area:antes;list-style:none;display:grid;align-content:start;row-gap:var(--g1);margin:var(--g3) 0 calc(var(--g3)*2.2);height:calc(var(--l-antes)*var(--n-antes) + var(--g1)*(var(--n-antes) - 1));overflow-y:auto;scrollbar-width:none}
+.aperta .antes{--n-antes:1}
+.antes p{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}
+.antes li:first-child p{-webkit-line-clamp:2}
+.aperta .antes li:first-child p{-webkit-line-clamp:1}
+.antes li{display:grid;grid-template-columns:calc(var(--t-tempo)*5.8) minmax(0,1fr);align-items:baseline;line-height:var(--l-antes);font-size:var(--t-antes);color:#ACAA9F}
+.antes li:nth-child(1){color:#F1EFE6}.antes li:nth-child(2){color:#CFCDC2}
+.antes time{white-space:nowrap;font-size:var(--t-tempo);line-height:1;color:#ACAA9F}
+.antes li.guarda{display:block;font-size:var(--t-ui);color:var(--texto-3)}
+.antes li[data-acao]{cursor:pointer}
+.antes li.aberta p,.antes:focus-visible p{display:block}
+
+/* a sua vez */
+.vez{grid-area:vez;height:var(--h-vez);margin-bottom:var(--g3);display:flex;flex-direction:column;min-width:0}
+.cabeca{display:flex;align-items:center;justify-content:space-between;gap:var(--g2);height:var(--bt);margin-bottom:var(--g2);flex:none}
+.cabeca h2{flex:none}
+.lado{display:flex;min-width:0}
+.escolha{flex:0 1 auto;position:relative;display:inline-flex;align-items:center;height:var(--bt);border:2px solid var(--borda);border-radius:var(--raio-2);color:var(--texto-2);white-space:nowrap;min-width:0}
+.escolha span{flex:none;padding-left:calc(var(--bt)*.39)}
+.escolha select{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;appearance:none;field-sizing:content;height:calc(100% + 4px);margin:-2px;padding:0 calc(var(--bt)*1.05) 0 .28em;color:var(--texto);font-weight:600;text-overflow:ellipsis}
+.escolha select:first-child{padding-left:calc(var(--bt)*.39)}
+.escolha option{background:var(--superficie)}
+.escolha .seta{position:absolute;right:calc(var(--bt)*.32);pointer-events:none;color:var(--texto)}
+.escolha:hover,.escolha:has(select:open){background:var(--superficie-2)}
+.escolha:has(select:open){border-color:var(--texto)}
+.escolha:has(select:open) .seta{transform:scaleY(-1)}
+.escolha:has(select:focus-visible){outline:max(3px,calc(4px*var(--k))) solid var(--lima);outline-offset:3px}
+.escolha select:focus-visible{outline:0}
+/* nome comprido some antes da seta: na lista desenhada aqui as reticências não funcionam */
+.escolha select{mask-image:linear-gradient(to left,#0000 calc(var(--bt)*.8),#000 calc(var(--bt)*1.05))}
+/* a lista aberta é desenhada aqui. Num navegador que não sabe fazer isso, abre a do sistema */
+@supports (appearance:base-select){
+  .escolha{anchor-name:--escolha;anchor-scope:--escolha}
+  .escolha select,::picker(select){appearance:base-select}
+  .escolha select,.escolha select:hover,.escolha select:active{align-items:center;background:none;border:0}
+  select::picker-icon{display:none}
+  ::picker(select){position-anchor:--escolha;position-area:block-end span-inline-start;position-try:flip-block,flip-inline,flip-block flip-inline;margin-block:max(6px,calc(9px*var(--k)));padding:max(5px,calc(7px*var(--k)));max-width:calc(100vw - var(--margem)*2);max-height:42dvh;
+    background:var(--superficie);color:var(--texto);border:2px solid var(--borda);border-radius:calc(var(--raio-2)*1.3);box-shadow:0 calc(14px*var(--k)) calc(34px*var(--k)) rgb(0 0 0/.5);scrollbar-width:thin;scrollbar-color:var(--borda) transparent}
+  .escolha option{display:flex;align-items:center;gap:1.2em;min-height:max(44px,calc(54px*var(--k)));padding:.3em calc(var(--bt)*.3);border-radius:calc(var(--raio-2)*.8);background:none;outline:0;font-weight:600;line-height:1.2;white-space:normal} /* 54: nos ajustes, a lista não termina rente à borda de um botão */
+  .escolha option:checked{color:var(--lima)}
+  .escolha option::checkmark{order:1;margin-left:auto;content:"";flex:none;width:.42em;height:.8em;margin-top:-.15em;border:solid currentColor;border-width:0 .15em .15em 0;transform:rotate(42deg);visibility:hidden}
+  .escolha option:checked::checkmark{visibility:visible}
+  .escolha option:focus{background:var(--lima);color:var(--grafite)}
+}
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--aba)*.22);margin:0 calc(var(--aba)*.1) var(--g2);flex:none}
+.abas button{position:relative;height:var(--aba);font-size:var(--t-aba);font-weight:600;z-index:0}
+.abas button::before{content:"";position:absolute;inset:0;z-index:-1;transform:skewX(-11deg);border:2px solid var(--borda);border-radius:calc(var(--raio-2)*.9)}
+.abas [aria-selected=false]:hover::before{background:var(--superficie-2)}
+.abas [aria-selected=true]{color:var(--grafite);font-weight:700}
+.abas [aria-selected=true]::before{background:var(--lima);border-color:var(--lima)}
+.bloco{list-style:none;border-radius:calc(var(--raio-2)*1.15);background:var(--superficie);overflow:hidden;flex:none}
+.bloco>li+li{border-top:2px solid var(--fio)}
+.respostas button{width:100%;min-height:var(--linha);padding:3px calc(var(--linha)*.2);display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;column-gap:var(--g2);text-align:left}
+.respostas button:hover{background:var(--superficie-2)}
+.respostas :focus-visible,.prontas :focus-visible{outline-offset:-4px}
+.pt{font-size:var(--t-pt);line-height:1.25}
+/* a pronúncia nunca é cortada: o inglês sai inteiro quando não cabe e, se ainda faltar espaço, ela vira duas linhas */
+.respostas .som{display:flex;flex-wrap:wrap;height:1.12em;text-overflow:clip}
+.respostas .en{align-self:flex-end}
+.respostas .duas{display:block;height:auto;white-space:normal;font-size:calc(var(--t-som)*.7);line-height:1.08}
+.respostas .duas .en{display:none}
+.vez:has(.duas){height:auto} /* resposta ou frase comprida: a linha dela cresce */
+.som{font-size:var(--t-som);line-height:1.12;font-weight:700;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.en{font-size:var(--t-en);font-weight:500;color:var(--texto-2);margin-left:.8em;letter-spacing:0}
+.respostas .seta{grid-column:2;grid-row:1/3;width:var(--t-aba);height:var(--t-aba);color:var(--texto-2)}
+.recado{height:calc(var(--linha)*3 + 4px);display:grid;place-content:center;justify-items:center;gap:var(--g2);text-align:center;color:var(--texto-2);font-size:var(--t-pt)}
+.prontas{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--g1);min-height:calc(var(--linha)*3 + 4px);grid-auto-rows:minmax(min-content,1fr);flex:none} /* pronúncia em duas linhas: a linha cresce */
+.prontas.alta{min-height:calc(var(--aba) + var(--g2) + var(--linha)*3 + 4px)}
+.prontas button{width:100%;height:100%;padding:3px calc(var(--linha)*.2);border-radius:calc(var(--raio-2)*1.15);background:var(--superficie);text-align:left;display:grid;align-content:center}
+.prontas button:hover{background:var(--superficie-2)}
+.prontas .pt{font-size:max(15px,calc(28px*var(--k)));line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prontas .som{font-size:max(18px,calc(36px*var(--k)));line-height:1.15}
+.prontas .duas{white-space:normal;font-size:max(14px,calc(24px*var(--k)));line-height:1.08}
+.recado .botao{color:var(--texto)}
+:disabled{cursor:default}
+form{margin-top:auto;padding-top:var(--g2);flex:none}
+form>label,.rotulo{display:block;font-weight:600;line-height:var(--l-antes);margin-bottom:var(--g1)}
+.escrever{display:flex;gap:var(--g1)}
+input[type=text],input[type=password],textarea{flex:1;min-width:0;width:100%;height:var(--campo);padding:0 calc(var(--campo)*.36);font-size:max(16px,calc(32px*var(--k)));background:var(--fundo-campo);border:2px solid var(--borda);border-radius:var(--raio-2)}
+textarea{height:auto;padding:calc(var(--campo)*.2) calc(var(--campo)*.36);line-height:1.35;resize:none;display:block}
+::placeholder{color:var(--texto-3);opacity:1}
+.escrever .botao{height:var(--campo);min-width:calc(var(--campo)*2.4);border-color:var(--lima);color:var(--lima);font-weight:700;font-size:var(--t-aba)}
+.escrever .botao.lima{color:var(--grafite)}
+.escrever :disabled,.escrever .botao:disabled{border-color:var(--fio);color:var(--texto-3);opacity:1}
+.erro-campo:not(:empty){margin-top:var(--g1);font-size:max(14px,calc(25px*var(--k)));line-height:1.35;color:var(--texto)}
+.gasto{font-size:max(14px,calc(24px*var(--k)));line-height:var(--l-antes);margin-top:var(--g2);color:var(--texto-2);flex:none}
+
+/* diga agora */
+.cartaz{position:relative;flex:0 1 auto;min-height:0;height:calc(var(--aba) + var(--g2) + var(--linha)*3 + 4px);border-radius:var(--raio);background:var(--lima);color:var(--grafite)}
+.cartaz .fala{inset:calc(var(--margem)*.6) var(--margem)}
+.cartaz .apoio{color:#2E3410}
+.cartaz .apoio+.apoio{margin-top:calc(var(--t-orig)*-.55)}
+.cartaz .longa .quer{margin-top:0}
+.cartaz:has(.longa){flex-grow:1} /* frase comprida: usa o espaço livre antes de cortar o "Quer dizer:" */
+.quer{flex:none}
+
+/* ajustes */
+.ajustes{flex:1 0 auto;display:grid;max-height:calc((var(--bt) + var(--g2)*2.6)*6)}
+.ajustes>li{min-height:calc(var(--bt) + var(--g2)*1.1);padding:calc(var(--g1)*.5) calc(var(--linha)*.2);display:flex;align-items:center;justify-content:space-between;gap:var(--g2)}
+.ajustes div:first-child{min-width:0}
+.ajustes .escolha{flex-shrink:0;max-width:100%}
+.ajustes .recado-chave{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--g1) var(--g2);font-size:max(15px,calc(27px*var(--k)));color:var(--texto)}
+.fim{margin-left:auto}
+.ajustes b{display:block;font-weight:600;font-size:var(--t-pt);line-height:1.25}
+.ajustes small,.nota{font-size:max(14px,calc(25px*var(--k)));line-height:1.35;color:var(--texto-2)}
+.rolavel{flex:1;min-height:0;margin-inline:-8px;padding-inline:8px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--borda) transparent;display:flex;flex-direction:column;gap:var(--g2)}
+.nota{margin-top:auto}
+.nota.solta{margin:0}
+.nota.solta:last-child{padding-bottom:13px}
+.elo,.elo[aria-expanded=true]{appearance:none;background:none;border:0;padding:13px 0;margin:-13px 0;font:inherit;font-weight:600;color:var(--texto);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.rola{-webkit-mask-image:linear-gradient(#000 calc(100% - var(--linha)*.6),#0003);mask-image:linear-gradient(#000 calc(100% - var(--linha)*.6),#0003)}
+.rolavel:has(+.segue){flex:0 1 auto}
+.segue{align-self:flex-start;margin-top:var(--g3);flex:none;max-width:100%}
+.segue:not(.lima){height:auto;min-height:var(--bt);padding-block:.25em;white-space:normal;text-align:left}
+@media (max-width:399px){header .botao:not(.icone){padding-inline:12px}.situacao .medidor:has(+.parado){display:none}}
+@media (max-width:389px){.cabeca h2{flex:0 1 auto;white-space:normal;font-size:22px}}
+.segue.lima{height:calc(var(--bt)*1.3);padding:0 calc(var(--bt)*.7);font-size:var(--t-aba)}
+.opcao{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:calc(var(--linha)*.2);align-items:center;min-height:var(--linha);padding:var(--g1) calc(var(--linha)*.2);cursor:pointer}
+.opcao:hover{background:var(--superficie-2)}
+.opcao input{width:max(20px,calc(34px*var(--k)));height:max(20px,calc(34px*var(--k)));accent-color:var(--lima)}
+.opcao b{display:block;font-size:calc(var(--t-pt)*1.15);line-height:1.25}
+.opcao small,.edicao small{font-size:var(--t-en);line-height:1.35;color:var(--texto-2)}
+.ajustes>li.edicao{padding:var(--g2) calc(var(--linha)*.2);display:grid;justify-content:stretch;align-items:stretch;gap:var(--g2)}
+.edicao .rotulo{margin-bottom:calc(var(--g1)*.5)}
+.passos{flex:none;max-height:none}
+.passos>li{padding-block:var(--g1)}
+.dupla{display:flex;flex-wrap:wrap;gap:var(--g1)}
+.par{flex:none;flex-wrap:nowrap}
+.som-grande{display:flex;align-items:center;gap:calc(var(--linha)*.25);padding:calc(var(--linha)*.28) calc(var(--linha)*.24)}
+.som-grande .medidor{height:var(--linha);gap:calc(var(--linha)*.09)}
+.som-grande .medidor i{width:calc(var(--linha)*.12)}
+.som-grande b{display:block;font-size:var(--t-som);line-height:1.15}
+
+/* ---------- classes de tela: retrato ---------- */
+@media (min-width:600px) and (min-height:1120px){:root{--k:.6}}
+@media (min-width:720px) and (min-height:1340px){:root{--k:.82}}
+@media (min-width:900px) and (min-height:1640px){:root{--k:1}}
+@media (max-width:599px){
+  :root{--t-selo:12px;--k:.5;--margem:20px;--mascote:84px;--n-antes:2;--h-vez:calc(var(--bt) + var(--g2)*2 + var(--aba) + var(--linha)*3 + 4px + var(--g3) + var(--campo))}
+  body{height:auto;min-height:100dvh}
+  .cartao:has(.com-acao){min-height:304px}
+  .antes{margin-bottom:calc(var(--g3)*1.5)}
+  .gasto:not(:has(.elo)){display:none} /* o gasto some; "Pegar uma chave grátis" fica */
+  .vez:has(.cartaz .longa){height:calc(var(--h-vez) + 48px)}
+  .prontas:has(.duas){grid-auto-rows:minmax(54px,auto)}
+  form>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .mascote{right:-7px}
+  .tecla,.situacao .resto{display:none}
+  .cartao .lima{height:54px}
+  .ajustes{max-height:none}
+  .ajustes>li{padding-block:var(--g2)}
+  .escrever .botao{min-width:0}
+  .ajustes>li.empilha{flex-direction:column;align-items:stretch}
+  .empilha .escolha select{width:calc(100% + 4px)}
+  /* ajustes e primeira vez: rola a página, não uma caixa dentro dela */
+  body:has(.rolavel) .cartao{height:clamp(236px,36dvh,310px)}
+  body:has(.rolavel) .vez{height:auto}
+  .rolavel{overflow:visible;flex:none}
+  .rolavel.rola{-webkit-mask-image:none;mask-image:none}
+}
+@media (max-width:480px){
+  h1,.antes time,.escolha>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .antes li{grid-template-columns:minmax(0,1fr)}
+  .escolha>select{padding-left:calc(var(--bt)*.39)}
+  .prontas .som:not(.duas){font-size:16px}
+  .prontas button{padding-inline:clamp(8px,2.8vw,11px)}
+}
+@media (max-width:599px) and (max-height:760px){.cartao{height:236px}.cartao:has(.com-acao),body:has(.rolavel) .cartao:has(.com-acao){height:304px}}
+/* ---------- paisagem e janela baixa: a fala à esquerda, a sua vez à direita ---------- */
+@media (min-aspect-ratio:6/5),(min-width:820px) and (max-height:1119px){
+  :root{--k:.55;--n-antes:3}
+  body{grid-template:"selo selo" auto "topo topo" auto "palco vez" minmax(0,1fr) "antes vez" auto / minmax(0,1.45fr) minmax(0,1fr);column-gap:calc(var(--margem)*1.1)}
+  .vez{height:auto;min-height:0;margin-bottom:var(--g3)}
+  .antes,.sem-antes .cartao{margin-bottom:var(--g3)}
+}
+@media (min-width:820px) and (max-width:1000px) and (max-height:1119px){
+  body{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .escolha>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .escolha>select{padding-left:calc(var(--bt)*.39)}
+}
+@media (min-aspect-ratio:6/5) and (min-width:1180px) and (min-height:680px){:root{--k:.69}}
+@media (min-aspect-ratio:6/5) and (min-width:1700px) and (min-height:900px){:root{--k:.9;--linha:148px;--t-som:56px;--t-pt:30px;--t-en:28px}}
+@media (min-aspect-ratio:6/5) and (max-height:560px){
+  :root{--k:.5;--linha:56px}
+  .antes,.gasto:not(:has(.elo)),.cabeca h2{display:none}
+  .cabeca{justify-content:flex-end}
+  form>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cartao{margin-bottom:var(--g3)}
+  .respostas{overflow-y:auto;flex:0 1 auto}
+  header{padding:12px 0 22px}
+}
+@media (pointer:coarse){.antes{--l-antes:44px}} /* cada fala anterior abre ao toque */
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

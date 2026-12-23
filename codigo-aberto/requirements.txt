@@ -1,0 +1,6 @@
+anthropic>=2.23
+httpx2>=2.18
+faster-whisper>=1.1
+soundcard>=0.4.4
+numpy
+truststore>=0.10
